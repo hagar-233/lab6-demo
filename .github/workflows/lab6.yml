@@ -41,6 +41,17 @@ jobs:
           diff image-id.txt deployed-image-id.txt
           python3 test_probe.py > smoke-report.txt 2>&1
           echo 'Temporary staging passed. Runner cleanup removes this service.' >> smoke-report.txt
+          
+      - name: Test candidate image
+        shell: bash
+        run: |
+          set -o pipefail
+          docker run -d --name lab6-test -p 127.0.0.1:8080:8080 lab6:candidate
+          sleep 2
+          docker ps -a --filter name=lab6-test
+          docker logs lab6-test 2>&1 | tee test-container.log || true
+          python3 test_probe.py 2>&1 | tee test-report.txt
+
       - name: Capture evidence
         if: always()
         shell: bash
